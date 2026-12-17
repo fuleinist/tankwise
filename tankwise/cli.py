@@ -9,6 +9,7 @@ import sys
 from .config import Assumptions, ROOF_AREA_DEFAULT_M2
 from .demand import build_demand
 from .geo import GeoError, roof_area
+from .mosquito import InspectionError, assess, load_inspection
 from .rainfall import RainfallError, demo_series, fetch_open_meteo, window
 from .simulate import simulate
 from .sizing import default_sizes, economics, recommend, sweep_sizes
@@ -16,6 +17,68 @@ from .sizing import default_sizes, economics, recommend, sweep_sizes
 
 def _fmt_litres(value: float) -> str:
     return f"{int(value):,} L"
+
+
+_STATUS_WORDS = {
+    "pass": "Pass",
+    "warn": "Warn",
+    "fail": "Fail",
+    "unknown": "Not checked",
+}
+
+
+def _print_tank_check(report: dict) -> None:
+    print()
+    print("tankwise  |  mosquito risk check")
+    print("-" * 62)
+    print(f"{'Point':<20}{'Reading':<16}Status")
+    for point in report["points"]:
+        word = _STATUS_WORDS[point["status"]]
+        print(f"{point['label']:<20}{point['reading']:<16}{word}")
+        print(f"{'':<20}{point['reason']}")
+    print("-" * 62)
+    risk = report["risk"]
+    print(f"Risk              {risk['score']:>3} / 100   {risk['level']}")
+    print(risk["headline"])
+    if report["fixes"]:
+        print("Fixes, in order")
+        for fix in report["fixes"]:
+            band = f"A${fix['cost_low_aud']:.0f} - A${fix['cost_high_aud']:.0f}"
+            if fix["cost_low_aud"] <= 0:
+                band = "no parts needed"
+            print(f"  {fix['priority']}. [{fix['status']}] {fix['title']} ({fix['difficulty']})")
+            print(f"     {fix['action']}")
+            print(f"     Parts estimate: {band}")
+    if report["parts"]:
+        print("Parts list")
+        for part in report["parts"]:
+            band = f"A${part['cost_low_aud']:.0f} - A${part['cost_high_aud']:.0f}"
+            points = ", ".join(part["points"])
+            print(f"  - {part['name']} ({part['size']}): {band}  [{points}]")
+            print(f"     {part['note']}")
+    total = report["total_cost_aud"]
+    print("-" * 62)
+    if total["low"] > 0:
+        print(f"Total parts estimate    A${total['low']:.0f} - A${total['high']:.0f}")
+    else:
+        print("Total parts estimate    none needed")
+    print("General guidance only. Costs are estimates, not quotes.")
+    print("-" * 62)
+    print()
+
+
+def _run_tank_check(path: str, as_json: bool) -> int:
+    try:
+        inspection = load_inspection(path)
+    except InspectionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    report = assess(inspection)
+    if as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        _print_tank_check(report)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,7 +102,16 @@ def main(argv: list[str] | None = None) -> int:
         help="use the offline synthetic series instead of the live API",
     )
     parser.add_argument("--json", action="store_true", help="print JSON")
+    parser.add_argument(
+        "--tank-check",
+        metavar="PATH",
+        default=None,
+        help="run a mosquito risk check from an inspection JSON file",
+    )
     args = parser.parse_args(argv)
+
+    if args.tank_check is not None:
+        return _run_tank_check(args.tank_check, as_json=args.json)
 
     if not args.demo and (args.lat is None or args.lon is None):
         parser.error("--lat and --lon are required unless --demo is set")

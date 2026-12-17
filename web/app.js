@@ -426,3 +426,234 @@ function applyQuery() {
 initMap();
 $("tank-out").textContent = litres(Number($("tank").value));
 applyQuery();
+
+/* ---------- mosquito check ---------- */
+
+const CHK_STATUS_TEXT = {
+  pass: "Pass",
+  warn: "Warn",
+  fail: "Fail",
+  unknown: "Not checked",
+};
+
+const CHK_LEVEL_TEXT = {
+  high: "High risk",
+  moderate: "Moderate risk",
+  low: "Low risk",
+};
+
+function chkEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function chkAud(low, high) {
+  return `A$${fmt1.format(low)} - A$${fmt1.format(high)}`;
+}
+
+function chkReading(id) {
+  const raw = $(id).value.trim();
+  if (raw === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
+
+function chkError(message) {
+  const box = $("chk-error");
+  box.textContent = message;
+  box.hidden = false;
+}
+
+function chkClearError() {
+  $("chk-error").hidden = true;
+}
+
+function renderTankCheck(data) {
+  const box = $("chk-result");
+  box.replaceChildren();
+
+  // Risk badge, score and headline.
+  const risk = data.risk || {};
+  const riskRow = chkEl("div", "chk-risk");
+  riskRow.appendChild(
+    chkEl("span", `badge chk-badge ${risk.level || "unknown"}`, CHK_LEVEL_TEXT[risk.level] || "Risk level unknown")
+  );
+  riskRow.appendChild(chkEl("span", "chk-score", `score ${risk.score} / 100`));
+  box.appendChild(riskRow);
+  if (risk.headline) box.appendChild(chkEl("p", "chk-headline", risk.headline));
+
+  // Readings table.
+  box.appendChild(chkEl("h3", "chk-sub", "Readings"));
+  const table = chkEl("table", "chk-table");
+  const thead = chkEl("thead");
+  const headRow = chkEl("tr");
+  for (const head of ["Point", "Reading", "Status", "Why"]) {
+    const th = chkEl("th", null, head);
+    th.scope = "col";
+    headRow.appendChild(th);
+  }
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = chkEl("tbody");
+  for (const point of data.points || []) {
+    const row = chkEl("tr");
+    row.appendChild(chkEl("td", null, point.label));
+    row.appendChild(chkEl("td", null, point.reading));
+    row.appendChild(chkEl("td", `chk-status ${point.status}`, CHK_STATUS_TEXT[point.status] || point.status));
+    row.appendChild(chkEl("td", null, point.reason));
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  box.appendChild(table);
+
+  // Fixes, in order.
+  const fixes = data.fixes || [];
+  box.appendChild(chkEl("h3", "chk-sub", "Fixes, in order"));
+  if (!fixes.length) {
+    box.appendChild(chkEl("p", "chk-headline", "No fixes needed. All points pass."));
+  } else {
+    const list = chkEl("ol", "chk-fixes");
+    for (const fix of fixes) {
+      const item = chkEl("li");
+      const statusWord = CHK_STATUS_TEXT[fix.status] || fix.status;
+      item.appendChild(
+        chkEl("p", "chk-fix-title", `${fix.priority}. ${statusWord} - ${fix.title}`)
+      );
+      item.appendChild(chkEl("p", "chk-fix-action", fix.action));
+      const details = chkEl("ul", "chk-fix-parts");
+      for (const part of fix.parts || []) {
+        details.appendChild(
+          chkEl("li", null, `${part.name} (${part.size}) ${chkAud(part.cost_low_aud, part.cost_high_aud)}`)
+        );
+      }
+      if (details.childNodes.length) item.appendChild(details);
+      item.appendChild(chkEl("p", "chk-fix-difficulty", `Difficulty: ${fix.difficulty}`));
+      item.appendChild(
+        chkEl(
+          "p",
+          "chk-fix-cost",
+          fix.cost_low_aud === 0 && fix.cost_high_aud === 0
+            ? "No parts needed."
+            : `Estimate: ${chkAud(fix.cost_low_aud, fix.cost_high_aud)}`
+        )
+      );
+      list.appendChild(item);
+    }
+    box.appendChild(list);
+  }
+
+  // Parts list.
+  const parts = data.parts || [];
+  box.appendChild(chkEl("h3", "chk-sub", "Parts list"));
+  if (!parts.length) {
+    box.appendChild(chkEl("p", "chk-headline", "No parts needed."));
+  } else {
+    const labelFor = new Map((data.points || []).map((point) => [point.id, point.label]));
+    const list = chkEl("ul", "chk-parts");
+    for (const part of parts) {
+      const usedAt = (part.points || [])
+        .map((id) => labelFor.get(id) || id)
+        .join(", ");
+      list.appendChild(
+        chkEl(
+          "li",
+          null,
+          `${part.name} (${part.size}) - ${chkAud(part.cost_low_aud, part.cost_high_aud)} - ${part.note} - used at: ${usedAt}`
+        )
+      );
+    }
+    box.appendChild(list);
+  }
+
+  // Total.
+  const total = data.total_cost_aud || { low: 0, high: 0 };
+  box.appendChild(
+    chkEl(
+      "p",
+      "chk-total",
+      total.low === 0 && total.high === 0
+        ? "No parts needed."
+        : `Total parts estimate: ${chkAud(total.low, total.high)} (unique parts, counted once).`
+    )
+  );
+
+  // Mesh gauge.
+  box.appendChild(chkEl("h3", "chk-sub", "Mesh gauge"));
+  const gauge = chkEl("ul", "chk-gauge");
+  for (const row of data.mesh_gauge || []) {
+    const item = chkEl("li");
+    item.appendChild(chkEl("span", `chk-verdict ${row.verdict}`, String(row.verdict).toUpperCase()));
+    item.appendChild(chkEl("span", null, `up to ${row.max_mm} mm: ${row.text}`));
+    gauge.appendChild(item);
+  }
+  box.appendChild(gauge);
+
+  // Assumptions and sources.
+  const lists = chkEl("div", "chk-lists");
+  const assumptionsBlock = chkEl("div");
+  assumptionsBlock.appendChild(chkEl("h3", "chk-sub", "Assumptions"));
+  const assumptionList = chkEl("ul");
+  for (const line of data.assumptions || []) {
+    assumptionList.appendChild(chkEl("li", null, line));
+  }
+  assumptionsBlock.appendChild(assumptionList);
+  lists.appendChild(assumptionsBlock);
+
+  const sourcesBlock = chkEl("div");
+  sourcesBlock.appendChild(chkEl("h3", "chk-sub", "Sources"));
+  const sourceList = chkEl("ul");
+  for (const source of data.sources || []) {
+    const item = chkEl("li");
+    const anchor = chkEl("a", null, source.name);
+    anchor.href = source.url;
+    item.appendChild(anchor);
+    item.appendChild(document.createTextNode(` - ${source.publisher}. ${source.note}`));
+    sourceList.appendChild(item);
+  }
+  sourcesBlock.appendChild(sourceList);
+  lists.appendChild(sourcesBlock);
+  box.appendChild(lists);
+
+  // Limits line.
+  box.appendChild(chkEl("p", "chk-limits", "General guidance only. Costs are estimates, not quotes."));
+}
+
+async function runTankCheck() {
+  chkClearError();
+  const body = {
+    inlet_mesh: chkReading("chk-inlet-mesh"),
+    overflow_mesh: chkReading("chk-overflow-mesh"),
+    outlet_mesh: chkReading("chk-outlet-mesh"),
+    lid_opening: chkReading("chk-lid-gap"),
+    inlet_pipe_gap: chkReading("chk-inlet-gap"),
+    first_flush_screened: (() => {
+      const value = $("chk-first-flush").value;
+      if (value === "") return null;
+      return value === "yes";
+    })(),
+  };
+
+  const button = $("chk-btn");
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/tankcheck", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      throw new Error(errorText(payload, "The tank check failed."));
+    }
+    renderTankCheck(payload);
+  } catch (error) {
+    chkError(`Tank check failed. ${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("chk-btn").addEventListener("click", runTankCheck);
+$("chk-print").addEventListener("click", () => window.print());
