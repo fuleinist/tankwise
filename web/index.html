@@ -175,6 +175,52 @@
     </section>
   </main>
 
+  <div class="tankcheck-shell">
+    <section id="tankcheck-card" class="card tankcheck" aria-labelledby="tankcheck-heading">
+      <h2 id="tankcheck-heading">Mosquito check</h2>
+      <p class="hint">Six readings from your tank. Get a risk level, a fix order and a parts list.</p>
+
+      <div class="chk-grid">
+        <div class="field">
+          <label for="chk-inlet-mesh">Inlet mesh (mm)</label>
+          <input id="chk-inlet-mesh" type="number" min="0" step="0.1" placeholder="1.0" />
+        </div>
+        <div class="field">
+          <label for="chk-overflow-mesh">Overflow mesh (mm)</label>
+          <input id="chk-overflow-mesh" type="number" min="0" step="0.1" placeholder="1.0" />
+        </div>
+        <div class="field">
+          <label for="chk-outlet-mesh">Outlet mesh (mm)</label>
+          <input id="chk-outlet-mesh" type="number" min="0" step="0.1" placeholder="1.0" />
+        </div>
+        <div class="field">
+          <label for="chk-lid-gap">Lid opening (mm)</label>
+          <input id="chk-lid-gap" type="number" min="0" step="0.5" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="chk-inlet-gap">Inlet pipe gap (mm)</label>
+          <input id="chk-inlet-gap" type="number" min="0" step="0.5" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="chk-first-flush">First flush screen</label>
+          <select id="chk-first-flush">
+            <option value="">Not checked</option>
+            <option value="yes">Screen fitted</option>
+            <option value="no">Open or absent</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chk-actions">
+        <button id="chk-btn" class="btn btn-primary" type="button">Check this tank</button>
+        <button id="chk-print" class="btn btn-ghost" type="button">Print checklist</button>
+      </div>
+
+      <div id="chk-error" class="error" hidden></div>
+      <div id="chk-result" aria-live="polite"></div>
+    </section>
+  </div>
+
   <footer class="footer">
     <p>Rainfall: Open-Meteo Archive (ERA5). Roof area: OpenStreetMap. Map tiles: OpenStreetMap contributors. Costs are estimates, not quotes.</p>
   </footer>

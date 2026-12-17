@@ -9,12 +9,13 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from . import __version__
 from .config import Assumptions, ROOF_AREA_DEFAULT_M2
 from .demand import build_demand
 from .geo import GeoError, geocode, roof_area
+from .mosquito import Inspection, assess
 from .rainfall import RainfallError, demo_series, fetch_open_meteo, window
 from .simulate import simulate
 from .sizing import default_sizes, economics, recommend, sweep_sizes
@@ -50,6 +51,19 @@ class PlanRequest(BaseModel):
 class RoofRequest(BaseModel):
     latitude: float = Field(..., ge=-90, le=90)
     longitude: float = Field(..., ge=-180, le=180)
+
+
+class TankCheckRequest(BaseModel):
+    """One physical inspection of a rainwater tank. Null means not checked."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    inlet_mesh: float | None = Field(None, ge=0, le=100)
+    overflow_mesh: float | None = Field(None, ge=0, le=100)
+    outlet_mesh: float | None = Field(None, ge=0, le=100)
+    lid_opening: float | None = Field(None, ge=0, le=100)
+    inlet_pipe_gap: float | None = Field(None, ge=0, le=100)
+    first_flush_screened: bool | None = None
 
 
 @app.get("/api/health")
@@ -183,6 +197,12 @@ def api_plan(payload: PlanRequest) -> dict:
             ),
         },
     }
+
+
+@app.post("/api/tankcheck")
+def api_tank_check(payload: TankCheckRequest) -> dict:
+    inspection = Inspection(**payload.model_dump())
+    return assess(inspection)
 
 
 @app.get("/")

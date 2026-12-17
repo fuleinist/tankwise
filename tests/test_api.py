@@ -91,3 +91,62 @@ def test_static_assets_are_mounted():
     css = client.get("/static/styles.css")
     assert css.status_code == 200
     assert "--teal" in css.text
+
+
+TANK_CHECK_PASS = {
+    "inlet_mesh": 1.0,
+    "overflow_mesh": 0.5,
+    "outlet_mesh": 1.0,
+    "lid_opening": 0.0,
+    "inlet_pipe_gap": 0.0,
+    "first_flush_screened": True,
+}
+
+
+def test_tank_check_all_pass():
+    response = client.post("/api/tankcheck", json=TANK_CHECK_PASS)
+    assert response.status_code == 200
+    payload = response.json()
+    assert len(payload["points"]) == 6
+    assert payload["risk"]["score"] == 0
+    assert payload["risk"]["level"] == "low"
+    assert payload["total_cost_aud"] == {"low": 0, "high": 0}
+    assert len(payload["mesh_gauge"]) == 4
+
+
+def test_tank_check_empty_body_is_all_unknown():
+    response = client.post("/api/tankcheck", json={})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["risk"]["score"] == 25
+    assert payload["risk"]["level"] == "moderate"
+    assert all(point["status"] == "unknown" for point in payload["points"])
+
+
+def test_tank_check_failing_tank_is_high():
+    response = client.post(
+        "/api/tankcheck",
+        json={"inlet_mesh": 0.0, "first_flush_screened": False},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["risk"]["level"] == "high"
+    points_by_id = {point["id"]: point for point in payload["points"]}
+    assert points_by_id["inlet_mesh"]["reading"] == "no mesh"
+    assert points_by_id["first_flush_screened"]["reading"] == "open or absent"
+    assert payload["total_cost_aud"]["low"] > 0
+
+
+def test_tank_check_rejects_unknown_key():
+    response = client.post("/api/tankcheck", json={"inlet_mesh": 1.0, "spill_pipe": 0.0})
+    assert response.status_code == 422
+
+
+def test_tank_check_rejects_negative_mesh():
+    response = client.post("/api/tankcheck", json={"inlet_mesh": -0.5})
+    assert response.status_code == 422
+
+
+def test_tank_check_rejects_non_boolean_flush():
+    response = client.post("/api/tankcheck", json={"first_flush_screened": "maybe"})
+    assert response.status_code == 422

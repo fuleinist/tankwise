@@ -1,0 +1,8 @@
+{
+  "inlet_mesh": 2.0,
+  "overflow_mesh": 1.0,
+  "outlet_mesh": null,
+  "lid_opening": 0.5,
+  "inlet_pipe_gap": 0.5,
+  "first_flush_screened": false
+}

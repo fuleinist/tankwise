@@ -5,7 +5,7 @@
 **Size a rainwater tank from 30 years of local rain.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0f766e.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-37%20passing-0f766e.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-74%20passing-0f766e.svg)](tests/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-0369a1.svg)](pyproject.toml)
 
 Most tank buyers guess. A plumber sells a size. tankwise runs a daily water balance
@@ -23,6 +23,8 @@ meets. It recommends the smallest tank that reaches your target. It estimates pa
 - **Size sweep.** Compare 19 tank sizes from 1,000 L to 10,000 L on one chart.
 - **Payback.** Enter your water price and rebate. The tool returns cost, saving and
   payback years.
+- **Mosquito check.** Six readings give a risk level, an ordered fix list and a parts
+  list with sizes.
 
 ## Quick start
 
@@ -47,6 +49,12 @@ Use the synthetic series when you have no network:
 python -m tankwise.cli --demo --tank 5000 --garden 20 --occupants 3
 ```
 
+Check a tank for mosquito risk from an inspection file:
+
+```bash
+python -m tankwise.cli --tank-check examples/inspection.example.json
+```
+
 Run the tests:
 
 ```bash
@@ -65,6 +73,11 @@ dry days, harvested volume and payback.*
 
 *The size sweep and the last 36 months of rainfall and tank level. The lower tables
 list site, demand and money facts.*
+
+![Mosquito check with a risk level, ordered fixes and a parts list](docs/screenshots/mosquito-check-desktop.png)
+
+*The mosquito check card turns six tank readings into a risk level, an ordered fix list
+and a parts list with sizes.*
 
 ## How the model works
 
@@ -99,6 +112,8 @@ is 25 percent of capacity.
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Address and postcode search | Free, no key |
 | [OpenStreetMap Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) | Building footprints for roof area | Free, fair use |
 | [OpenStreetMap tiles](https://www.openstreetmap.org/copyright) | Map background | Free, attribution required |
+| [NSW Health vector control](https://www.health.nsw.gov.au/environment/pests/vector/Pages/default.aspx) | Mosquito-proofing guidance for the tank check | Free |
+| [AS/NZS 4766 public summary](https://www.standards.org.au) | Standards Australia; the standard is paid, summary only | Free summary |
 
 SILO from Queensland Long Paddock is a planned second provider. Its data drill needs a
 registered key. The provider interface allows that addition.
@@ -120,6 +135,8 @@ registered key. The provider interface allows that addition.
   model stormwater detention credits.
 - **No guarantee.** Results are estimates for planning. Confirm the final size with a
   plumber or a tank installer.
+- **Mosquito check.** General guidance only. Part costs are estimates, not a
+  certification.
 
 ## API
 
@@ -129,6 +146,7 @@ registered key. The provider interface allows that addition.
 | GET | `/api/geocode?q=` | Place search |
 | POST | `/api/roof` | Roof area estimate for a point |
 | POST | `/api/plan` | Full plan for one tank size |
+| POST | `/api/tankcheck` | Tank mosquito check |
 
 Example:
 

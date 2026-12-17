@@ -149,6 +149,7 @@ Overpass fails.
 - FastAPI and uvicorn for the HTTP server. These are optional extras.
 - Vanilla JavaScript, hand-built SVG charts, and Leaflet for the map. No build step.
 - SQLite for the rainfall cache.
+- UI tier: B (interactive dashboard card).
 
 ### 9.1 Deviation from the idea record
 
@@ -162,3 +163,62 @@ the tool installs on any Python 3.10 system. The API shape does not change.
 - Demand varies by household. The UI exposes every rate through advanced inputs.
 - CAMS-style gridded rainfall is coarse. The model reports a range across years.
 - Payback depends on local water price. The user sets the price.
+
+## 11. Mosquito check
+
+The mosquito check scores six physical points where mosquitoes can enter a tank or
+breed in it.
+
+### 11.1 The six points
+
+1. Inlet mesh (mm aperture)
+2. Overflow mesh (mm aperture)
+3. Outlet mesh (mm aperture)
+4. Lid opening (mm gap)
+5. Inlet pipe gap (mm)
+6. First flush screen (screen fitted, open or absent, or not checked)
+
+### 11.2 Rules
+
+- Mesh: `<= 1.0` mm passes. `> 1.0` and `<= 1.5` mm warns. `> 1.5` mm fails. A mesh
+  reading of 0 means no mesh is fitted, so it fails.
+- Gap: 0 passes. `> 0` and `<= 1.0` mm warns. `> 1.0` mm fails.
+- First flush: screened passes. Open or absent fails.
+- A blank reading is unknown and scores as unchecked.
+
+### 11.3 Score and level
+
+```
+score = round(100 * (2 * fails + warns + 0.5 * unknowns) / 12)
+```
+
+- High if any point fails.
+- Moderate if any point warns or is unknown.
+- Low otherwise.
+
+### 11.4 Fixes and parts
+
+- Fix order: fails first, then warns, then unknowns. Point order is kept inside each
+  group.
+- Parts are deduplicated. A sheet shared by two fixes is counted once.
+- The total cost sums over unique parts only.
+- Cost model: AUD retail estimates for common hardware. These are estimates, not
+  quotes.
+
+### 11.5 Sources
+
+- NSW Health vector control guidance on mosquito-proofing.
+- Queensland Health guidance on rainwater tank mosquito risk.
+- Standards Australia AS/NZS 4766 public summary. The standard itself is paid; only
+  the public summary is used.
+- healthdirect on insect bite care.
+
+### 11.6 Limits
+
+General guidance only. The check is not a certification and does not replace an
+inspection by a health authority.
+
+### 11.7 Names
+
+- API: `POST /api/tankcheck`
+- CLI: `python -m tankwise.cli --tank-check FILE [--json]`
