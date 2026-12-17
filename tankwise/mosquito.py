@@ -104,7 +104,7 @@ MESH_GAUGE = [
 
 ASSUMPTIONS = [
     "Mosquitoes breed in any water-filled container with an opening above about 1 mm.",
-    "A 1.0 mm mesh is the smallest aperture that blocks adult mosquitoes while passing rain.",
+    "A 1.0 mm or finer mesh is treated as mosquito-proof and still passes rain.",
     "Gaps above 1.0 mm around lids and pipes are treated as open access.",
     "Unknown readings are scored as half a fail each and count toward the risk score.",
     "Part costs are Australian retail estimates, not quotes.",

@@ -233,7 +233,8 @@ output { float: right; font-weight: 650; color: var(--ink); }
 
 /* ---------- mosquito check ---------- */
 
-.tankcheck { grid-column: 1 / -1; min-width: 0; padding: 18px; }
+.tankcheck-shell { max-width: 1320px; margin: 0 auto 40px; padding: 0 20px; }
+.tankcheck { min-width: 0; padding: 18px; }
 .tankcheck h2 { color: var(--teal-dark); margin-bottom: 6px; }
 
 .chk-grid {
@@ -325,6 +326,7 @@ output { float: right; font-weight: 650; color: var(--ink); }
   .topbar, .panel, .footer, .chk-grid, .chk-actions, #chk-error, .placeholder { display: none !important; }
 
   .layout { display: block; max-width: none; margin: 0; padding: 0; }
+  .tankcheck-shell { max-width: none; margin: 0; padding: 0; }
 
   body { background: #fff; color: #000; }
 

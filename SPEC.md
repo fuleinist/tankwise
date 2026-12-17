@@ -181,7 +181,7 @@ breed in it.
 ### 11.2 Rules
 
 - Mesh: `<= 1.0` mm passes. `> 1.0` and `<= 1.5` mm warns. `> 1.5` mm fails. A mesh
-  reading of 0 fails, because a zero aperture blocks all water.
+  reading of 0 means no mesh is fitted, so it fails.
 - Gap: 0 passes. `> 0` and `<= 1.0` mm warns. `> 1.0` mm fails.
 - First flush: screened passes. Open or absent fails.
 - A blank reading is unknown and scores as unchecked.
@@ -211,7 +211,7 @@ score = round(100 * (2 * fails + warns + 0.5 * unknowns) / 12)
 - Queensland Health guidance on rainwater tank mosquito risk.
 - Standards Australia AS/NZS 4766 public summary. The standard itself is paid; only
   the public summary is used.
-- healthdirect on mosquito breeding in water storage.
+- healthdirect on insect bite care.
 
 ### 11.6 Limits
 
