@@ -74,6 +74,11 @@ dry days, harvested volume and payback.*
 *The size sweep and the last 36 months of rainfall and tank level. The lower tables
 list site, demand and money facts.*
 
+![Mosquito check with a risk level, ordered fixes and a parts list](docs/screenshots/mosquito-check-desktop.png)
+
+*The mosquito check card turns six tank readings into a risk level, an ordered fix list
+and a parts list with sizes.*
+
 ## How the model works
 
 For each day, the tank adds harvestable rain, spills the excess, then draws demand:

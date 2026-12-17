@@ -1,0 +1,112 @@
+{
+  "url": "http://127.0.0.1:8099",
+  "tier": "B",
+  "title": "tankwise — rainwater tank planner",
+  "repo": "G:\\dev\\projects\\tankwise",
+  "gitSha": "d4dd95826f86f5fbdad9ca245e821e422458a6ab",
+  "capturedAt": "2026-12-17T20:06:36.788Z",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "tool": "playwright",
+  "httpStatus": 200,
+  "screenshots": [
+    {
+      "file": "docs/screenshots/hero-desktop.png",
+      "bytes": 235268
+    },
+    {
+      "file": "docs/screenshots/hero-mobile.png",
+      "bytes": 195384
+    }
+  ],
+  "results": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [
+      "GET https://tile.openstreetmap.org/11/1883/1227.png — net::ERR_ABORTED",
+      "GET https://tile.openstreetmap.org/11/1884/1227.png — net::ERR_ABORTED",
+      "GET https://tile.openstreetmap.org/11/1883/1228.png — net::ERR_ABORTED",
+      "GET https://tile.openstreetmap.org/11/1884/1228.png — net::ERR_ABORTED"
+    ],
+    "overflow": false,
+    "mobile": {
+      "available": true,
+      "status": 200,
+      "overflow": false,
+      "kb": 191
+    },
+    "focus": {
+      "sampled": 6,
+      "withFocusStyle": 6,
+      "samples": [
+        {
+          "tag": "INPUT",
+          "text": "",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Find",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "DIV",
+          "text": "+− Leaflet | © OpenStreetMap",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "IMG",
+          "text": "",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "text": "+",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "A",
+          "text": "−",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "boxShadow": "none"
+        }
+      ]
+    },
+    "reducedMotion": {
+      "available": true,
+      "matches": true,
+      "infinite": 0
+    },
+    "scene": {
+      "canvasCount": 0,
+      "fallbackExists": false,
+      "fallbackVisible": false,
+      "stats": null
+    },
+    "bundleKb": {
+      "uncompressed": {
+        "js": 167,
+        "css": 27,
+        "total": 194
+      },
+      "gzip": {
+        "jsKb": 49,
+        "cssKb": 8,
+        "totalKb": 57
+      }
+    }
+  }
+}
